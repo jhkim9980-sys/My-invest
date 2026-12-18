@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 투자">
+<meta name="theme-color" content="#ffd9c7">
+<title>오늘의 내 투자 ☀️</title>
+<style>
+  :root{
+    --bg:#fffaf5; --panel:#ffffff; --ink:#3b2a1a; --muted:#8a7565; --line:#f1e4d8;
+    --peach:#ffb38a; --pink:#ff9ab0; --lav:#c3a6ff; --sky:#8ec5ff; --mint:#8fe3b0; --sun:#ffd36e;
+    --up:#e5484d; --down:#2f6fe4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 48px;display:flex;flex-direction:column;gap:16px}
+  .hero{border-radius:26px;padding:22px 20px 18px;background:linear-gradient(135deg,#ffe3c2 0%,#ffc8d6 50%,#d9ccff 100%);box-shadow:0 8px 24px rgba(255,154,176,.18)}
+  .hero h1{margin:0;font-size:27px;line-height:1.25}
+  .hero .sub{margin-top:6px;font-size:15px;opacity:.8}
+  .live{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:600;background:rgba(255,255,255,.65);padding:5px 12px;border-radius:999px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+  @media (prefers-reduced-motion: reduce){.dot{animation:none}}
+  .tape{border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);min-height:46px}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:11px 17px;font-size:16px;font-family:inherit;cursor:pointer}
+  .tab[aria-selected="true"]{background:#ff8a65;border-color:#ff8a65;color:#fff;font-weight:700}
+  .tab:focus-visible{outline:2px solid #ff8a65;outline-offset:2px}
+  .pane{display:flex;flex-direction:column;gap:14px}
+  .pane[hidden]{display:none}
+  h2{font-size:20px;margin:6px 2px 0}
+  h2 small{font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+  .card{border-radius:22px;background:var(--panel);border:1px solid var(--line);padding:8px;overflow:hidden;box-shadow:0 4px 14px rgba(59,42,26,.04)}
+  .card.tint{background:color-mix(in srgb,var(--tint) 16%,var(--panel));border-color:color-mix(in srgb,var(--tint) 40%,transparent)}
+  .w{width:100%}
+  .fg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .fg{border-radius:22px;padding:16px;background:color-mix(in srgb,var(--sun) 22%,var(--panel));border:1px solid color-mix(in srgb,var(--sun) 50%,transparent)}
+  .fg .t{font-size:15px;color:var(--muted);font-weight:600}
+  .fg .v{font-size:40px;font-weight:700;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+  .fg .l{font-size:16px;font-weight:700;margin-left:6px}
+  .gauge{position:relative;height:12px;border-radius:999px;margin:12px 0 6px;background:linear-gradient(90deg,#2f6fe4,#8ec5ff 30%,#ffd36e 50%,#ff9a8b 70%,#e5484d)}
+  .needle{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-50%);left:50%;transition:left .6s ease}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .fg .meta{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .fg a{color:#d35d3a;font-weight:600}
+  .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .links a{display:block;text-align:center;padding:14px 10px;border-radius:16px;background:color-mix(in srgb,var(--lav) 22%,var(--panel));border:1px solid color-mix(in srgb,var(--lav) 45%,transparent);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}
+  table.qt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+  .qt th{font-size:13px;color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+  .qt td{text-align:right;padding:12px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .qt th:first-child,.qt td:first-child{text-align:left}
+  .qt tr:last-child td{border-bottom:0}
+  .qt .nm{font-weight:700;font-size:16px;white-space:normal}
+  .qt .px{font-weight:700;font-size:16px}
+  .qt .pc{font-weight:700}
+  .qt .hl{color:var(--muted);font-size:14px}
+  .up{color:var(--up)} .down{color:var(--down)}
+  .qt .wait{text-align:center;color:var(--muted)}
+  .upd{font-size:12px;color:var(--muted);text-align:right;padding:4px 6px 2px}
+  @media (max-width:420px){.qt{font-size:14px}.qt td,.qt th{padding-left:4px;padding-right:4px}.qt .hl{font-size:12px}}
+  .keybox{border-radius:20px;padding:14px 16px;background:color-mix(in srgb,var(--pink) 20%,var(--panel));border:1px solid color-mix(in srgb,var(--pink) 50%,transparent);display:flex;flex-direction:column;gap:8px;font-size:16px}
+  .keybox[hidden]{display:none}
+  .sub2{font-size:13px;color:var(--muted)}
+  .krow{display:flex;gap:8px}
+  .krow input{flex:1;min-width:0;font-size:16px;padding:12px;border-radius:14px;border:1px solid var(--line);font-family:inherit}
+  .krow button{font-size:16px;font-weight:700;border:0;border-radius:14px;padding:0 18px;color:#fff;background:#ff8a65;font-family:inherit}
+  .note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 4px}
+  .tip{border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--mint) 20%,var(--panel));border:1px solid color-mix(in srgb,var(--mint) 45%,transparent);font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>오늘의 내 투자 ☀️</h1>
+    <div class="sub" id="today">—</div>
+    <div class="live"><span class="dot"></span> 실시간</div>
+  </header>
+
+  <div class="keybox" id="keybox" hidden>
+    <b>🔑 Finnhub 키를 한 번만 넣어 주세요</b>
+    <div class="sub2">이 기기에만 저장돼요. 휴대폰·컴퓨터 각각 한 번씩.</div>
+    <div class="krow"><input id="key-in" type="text" inputmode="text" autocomplete="off" placeholder="API 키 붙여넣기"><button id="key-save" type="button">저장</button></div>
+  </div>
+
+  <!-- 흐르는 시세 띠 -->
+  <div class="tape" id="tape"></div>
+
+  <nav class="tabs" role="tablist" aria-label="보기 선택">
+    <button class="tab" role="tab" data-tab="sum" aria-selected="true">🏠 요약</button>
+    <button class="tab" role="tab" data-tab="us" aria-selected="false">🇺🇸 미국</button>
+    <button class="tab" role="tab" data-tab="kr" aria-selected="false">🇰🇷 국내</button>
+    <button class="tab" role="tab" data-tab="coin" aria-selected="false">🪙 코인</button>
+    <button class="tab" role="tab" data-tab="gold" aria-selected="false">🥇 금·환율</button>
+    <button class="tab" role="tab" data-tab="cal" aria-selected="false">📅 일정</button>
+  </nav>
+
+  <!-- 요약 -->
+  <section class="pane" id="sum" role="tabpanel">
+    <h2>내 종목 <small>실시간</small></h2>
+    <div class="card"><table class="qt" id="tbl-sum" aria-label="내 종목 시세"><thead><tr><th>종목</th><th>가격</th><th>등락</th><th>고가</th><th>저가</th></tr></thead><tbody><tr><td colspan="5" class="wait">불러오는 중…</td></tr></tbody></table><div class="upd" data-upd="tbl-sum"></div></div>
+    <h2>환율 · 금 · 지수</h2>
+    <div class="card tint" style="--tint:var(--peach)"><div class="w" data-widget="sum-quotes"></div></div>
+    <h2>시장 분위기 <small>0 공포 · 100 탐욕</small></h2>
+    <div class="fg-grid">
+      <div class="fg" id="fg-crypto">
+        <div class="t">😱 코인 분위기</div>
+        <div><span class="v" data-fg="value">—</span><span class="l" data-fg="label"></span></div>
+        <div class="gauge"><span class="needle" data-fg="needle"></span></div>
+        <div class="scale"><span>극도의 공포</span><span>중립</span><span>극도의 탐욕</span></div>
+        <div class="meta" data-fg="meta">불러오는 중…</div>
+      </div>
+      <div class="fg" id="fg-cnn">
+        <div class="t">😨 미국 주식 분위기</div>
+        <div class="meta">여기선 못 보여줘요.<br><a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">CNN에서 보기 →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 미국 -->
+  <section class="pane" id="us" role="tabpanel" hidden>
+    <h2>ETF · 내 종목 <small>실시간</small></h2>
+    <div class="card"><table class="qt" id="tbl-us" aria-label="미국 ETF와 내 종목 시세"><thead><tr><th>종목</th><th>가격</th><th>등락</th><th>고가</th><th>저가</th></tr></thead><tbody><tr><td colspan="5" class="wait">불러오는 중…</td></tr></tbody></table><div class="upd" data-upd="tbl-us"></div></div>
+    <h2>지수</h2>
+    <div class="card tint" style="--tint:var(--sky)"><div class="w" data-widget="us-quotes"></div></div>
+    <h2>나스닥100 한 달</h2>
+    <div class="card"><div class="w" data-widget="us-chart"></div></div>
+  </section>
+
+  <!-- 국내 -->
+  <section class="pane" id="kr" role="tabpanel" hidden>
+    <h2>국내 <small>누르면 네이버 증권</small></h2>
+    <div class="links">
+      <a href="https://m.stock.naver.com/domestic/index/KOSPI/total" target="_blank" rel="noopener">📈 코스피</a>
+      <a href="https://m.stock.naver.com/domestic/index/KOSDAQ/total" target="_blank" rel="noopener">🌱 코스닥</a>
+      <a href="https://m.stock.naver.com/domestic/stock/005930/total" target="_blank" rel="noopener">💙 삼성전자</a>
+      <a href="https://m.stock.naver.com/domestic/stock/000660/total" target="_blank" rel="noopener">🧡 SK하이닉스</a>
+    </div>
+      </section>
+
+  <!-- 코인 -->
+  <section class="pane" id="coin" role="tabpanel" hidden>
+    <h2>코인 달러 <small>실시간</small></h2>
+    <div class="card"><table class="qt" id="tbl-coin" aria-label="코인 달러 시세"><thead><tr><th>종목</th><th>가격</th><th>등락</th><th>고가</th><th>저가</th></tr></thead><tbody><tr><td colspan="5" class="wait">불러오는 중…</td></tr></tbody></table><div class="upd" data-upd="tbl-coin"></div></div>
+    <h2>코인 원화 <small>업비트</small></h2>
+    <div class="card"><table class="qt" id="tbl-krw" aria-label="코인 원화 시세"><thead><tr><th>종목</th><th>가격</th><th>등락</th><th>고가</th><th>저가</th></tr></thead><tbody><tr><td colspan="5" class="wait">불러오는 중…</td></tr></tbody></table><div class="upd" data-upd="tbl-krw"></div></div>
+    <h2>비트코인 한 달</h2>
+    <div class="card"><div class="w" data-widget="coin-chart"></div></div>
+  </section>
+
+  <!-- 금·환율 -->
+  <section class="pane" id="gold" role="tabpanel" hidden>
+    <h2>금 · 환율</h2>
+    <div class="card tint" style="--tint:var(--sun)"><div class="w" data-widget="gold-quotes"></div></div>
+    <h2>금 한 달</h2>
+    <div class="card"><div class="w" data-widget="gold-chart"></div></div>
+    <h2>환율 한 달</h2>
+    <div class="card"><div class="w" data-widget="fx-chart"></div></div>
+  </section>
+
+  <!-- 일정 -->
+  <section class="pane" id="cal" role="tabpanel" hidden>
+    <h2>경제 일정 <small>미국 · 한국</small></h2>
+    <div class="card tint" style="--tint:var(--lav)"><div class="w" data-widget="calendar"></div></div>
+  </section>
+
+  <div class="tip"><b>💡 보는 법</b><br>
+  <b>내 표</b> 🔴 빨강 = 올랐어요 · 🔵 파랑 = 내렸어요 · 등락 = 어제보다 몇 %<br>
+  <b>환율·금·지수 표</b>는 TradingView 표라 초록 = 올랐어요 · 빨강 = 내렸어요<br>
+  <b>값</b> 지금 가격 · <b>변화</b> 오른/내린 금액 · <b>변동</b> 오른/내린 %</div>
+  <p class="note">시세: 미국 주식 Finnhub · 코인 바이낸스·업비트 · 환율·금·지수 TradingView · 분위기 Alternative.me</p>
+</div>
+
+<script>
+(function () {
+  // ===== 내 종목 목록 (여기만 고치면 추가·삭제돼요) =====
+  const S = {
+    spx:   {s: "FOREXCOM:SPXUSD",  d: "S&P 500"},
+    ndx:   {s: "FOREXCOM:NSXUSD",  d: "나스닥100"},
+    qqq:   {s: "NASDAQ:QQQ",       d: "QQQ"},
+    tqqq:  {s: "NASDAQ:TQQQ",      d: "TQQQ"},
+    soxl:  {s: "AMEX:SOXL",        d: "SOXL"},
+    soxx:  {s: "NASDAQ:SOXX",      d: "SOXX"},
+    nvda:  {s: "NASDAQ:NVDA",      d: "엔비디아"},
+    crcl:  {s: "NYSE:CRCL",        d: "서클"},
+    mstr:  {s: "NASDAQ:MSTR",      d: "스트래티지"},
+    kospi: {s: "TVC:KOSPI",        d: "코스피"},
+    kosdaq:{s: "KRX:KOSDAQ",       d: "코스닥"},
+    sam:   {s: "KRX:005930",       d: "삼성전자"},
+    hynix: {s: "KRX:000660",       d: "SK하이닉스"},
+    btc:   {s: "BINANCE:BTCUSDT",  d: "비트코인"},
+    eth:   {s: "BINANCE:ETHUSDT",  d: "이더리움"},
+    sol:   {s: "BINANCE:SOLUSDT",  d: "솔라나"},
+    btck:  {s: "UPBIT:BTCKRW",     d: "비트코인 (원)"},
+    ethk:  {s: "UPBIT:ETHKRW",     d: "이더리움 (원)"},
+    solk:  {s: "UPBIT:SOLKRW",     d: "솔라나 (원)"},
+    gold:  {s: "OANDA:XAUUSD",     d: "금 (달러/온스)"},
+    usdkrw:{s: "FX_IDC:USDKRW",    d: "원/달러"}
+  };
+  const q = (...keys) => keys.map((k) => ({name: S[k].s, displayName: S[k].d}));
+  const tapeSyms = (...keys) => keys.map((k) => ({proName: S[k].s, title: S[k].d}));
+
+  const BASE = {colorTheme: "light", isTransparent: true, locale: "kr"};
+  const quotes = (groups, height) => ({type: "market-quotes", cfg: Object.assign({}, BASE, {
+    width: "100%", height: height, showSymbolLogo: true, symbolsGroups: groups
+  })});
+  const mini = (sym) => ({type: "mini-symbol-overview", cfg: Object.assign({}, BASE, {
+    symbol: sym, width: "100%", height: 240, dateRange: "1M", chartOnly: false, noTimeScale: false,
+    trendLineColor: "rgba(255, 106, 136, 1)", underLineColor: "rgba(255, 154, 176, 0.35)", underLineBottomColor: "rgba(255, 154, 176, 0)"
+  })});
+
+  const WIDGETS = {
+    "sum-quotes": quotes([
+      {name: "💵 환율·금", symbols: q("usdkrw", "gold")},
+      {name: "🇺🇸 미국 지수", symbols: q("spx", "ndx")}
+    ], 400),
+    "us-quotes": quotes([
+      {name: "지수", symbols: q("spx", "ndx")}
+    ], 230),
+    "us-chart": mini(S.ndx.s),
+    "kr-quotes": quotes([
+      {name: "지수", symbols: q("kospi", "kosdaq")},
+      {name: "관심 종목", symbols: q("sam", "hynix")}
+    ], 400),
+    "kr-chart": mini(S.kospi.s),
+    "coin-quotes": quotes([
+      {name: "달러", symbols: q("btc", "eth", "sol")},
+      {name: "원화 (업비트)", symbols: q("btck", "ethk", "solk")}
+    ], 480),
+    "coin-chart": mini(S.btc.s),
+    "gold-quotes": quotes([
+      {name: "금·환율", symbols: q("gold", "usdkrw")}
+    ], 240),
+    "gold-chart": mini(S.gold.s),
+    "fx-chart": mini(S.usdkrw.s),
+    "calendar": {type: "events", cfg: Object.assign({}, BASE, {
+      width: "100%", height: 640, importanceFilter: "0,1", countryFilter: "us,kr"
+    })}
+  };
+
+  function mount(el, def) {
+    if (!def || el.dataset.loaded) return;
+    el.dataset.loaded = "1";
+    const box = document.createElement("div");
+    box.className = "tradingview-widget-container";
+    const inner = document.createElement("div");
+    inner.className = "tradingview-widget-container__widget";
+    box.appendChild(inner);
+    const s = document.createElement("script");
+    s.type = "text/javascript";
+    s.async = true;
+    s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + def.type + ".js";
+    s.text = JSON.stringify(def.cfg);
+    box.appendChild(s);
+    el.appendChild(box);
+  }
+  function mountIn(pane) {
+    pane.querySelectorAll("[data-widget]").forEach((el) => mount(el, WIDGETS[el.dataset.widget]));
+  }
+
+  // 흐르는 시세 띠
+  mount(document.getElementById("tape"), {type: "ticker-tape", cfg: Object.assign({}, BASE, {
+    symbols: tapeSyms("usdkrw", "spx", "ndx", "nvda", "btc", "sol", "gold"),
+    showSymbolLogo: true, displayMode: "adaptive"
+  })});
+
+  // 탭 (열 때 처음 한 번만 위젯을 불러와 가볍게)
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const panes = Array.from(document.querySelectorAll(".pane"));
+  function show(id) {
+    if (!panes.some((p) => p.id === id)) id = "sum";
+    panes.forEach((p) => { p.hidden = p.id !== id; });
+    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === id)));
+    mountIn(document.getElementById(id));
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.tab)));
+  show((location.hash || "#sum").slice(1));
+
+  // 날짜
+  const d = new Date();
+  document.getElementById("today").textContent =
+    d.toLocaleDateString("ko-KR", {month: "long", day: "numeric", weekday: "long"}) + " 🌷";
+
+  // 코인 공포·탐욕 (Alternative.me, 5분마다 새로 받기)
+  const LABEL = {"Extreme Fear": "극도의 공포", "Fear": "공포", "Neutral": "중립", "Greed": "탐욕", "Extreme Greed": "극도의 탐욕"};
+  const box = document.getElementById("fg-crypto");
+  async function loadFG() {
+    try {
+      const r = await fetch("https://api.alternative.me/fng/?limit=2");
+      const j = await r.json();
+      const now = j.data[0], prev = j.data[1];
+      const v = Number(now.value);
+      box.querySelector('[data-fg="value"]').textContent = v;
+      box.querySelector('[data-fg="label"]').textContent = LABEL[now.value_classification] || now.value_classification;
+      box.querySelector('[data-fg="needle"]').style.left = Math.max(0, Math.min(100, v)) + "%";
+      const diff = prev ? v - Number(prev.value) : null;
+      box.querySelector('[data-fg="meta"]').textContent =
+        (diff === null ? "" : "어제 " + prev.value + " → 오늘 " + v + " (" + (diff > 0 ? "+" : "") + diff + ") · ") + "하루 한 번 바뀌어요";
+    } catch (e) {
+      box.querySelector('[data-fg="meta"]').textContent = "잠시 뒤 다시 불러올게요";
+    }
+  }
+  loadFG();
+  setInterval(loadFG, 5 * 60 * 1000);
+
+  // ===== 실시간 표 (미국 주식: Finnhub · 코인: 바이낸스 · 원화: 업비트) =====
+  const KEY_STORE = "finnhubKey";
+  const getKey = () => { try { return (localStorage.getItem(KEY_STORE) || "").trim(); } catch (e) { return ""; } };
+  function keyBox() {
+    const box = document.getElementById("keybox");
+    if (box) box.hidden = !!getKey();
+  }
+  (function () {
+    const btn = document.getElementById("key-save");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const v = (document.getElementById("key-in").value || "").replace(/\s+/g, "");
+      if (!v) return;
+      try { localStorage.setItem(KEY_STORE, v); } catch (e) {}
+      keyBox(); loadUS();
+    });
+  })();
+  keyBox();
+  const US = [
+    {s: "QQQ", n: "QQQ"}, {s: "TQQQ", n: "TQQQ"}, {s: "SOXL", n: "SOXL"}, {s: "SOXX", n: "SOXX"},
+    {s: "NVDA", n: "엔비디아"}, {s: "CRCL", n: "서클"}, {s: "MSTR", n: "스트래티지"}
+  ];
+  const COIN = [{s: "BTCUSDT", k: "KRW-BTC", n: "비트코인"}, {s: "ETHUSDT", k: "KRW-ETH", n: "이더리움"}, {s: "SOLUSDT", k: "KRW-SOL", n: "솔라나"}];
+  const st = {us: {}, coin: {}, krw: {}, usAt: null, coinAt: null, krwAt: null, usLast: 0, usErr: false, coinErr: false, krwErr: false};
+
+  const fmtUsd = (v) => v == null || isNaN(v) ? "—" : (v >= 1000 ? Number(v).toLocaleString("en-US", {maximumFractionDigits: 0}) : Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+  const fmtKrw = (v) => v == null || isNaN(v) ? "—" : Math.round(v).toLocaleString("ko-KR");
+  const fmtPct = (v) => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
+  const hhmm = (d) => d ? d.toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "";
+
+  function row(name, price, pct, hi, lo) {
+    const tr = document.createElement("tr");
+    const cells = [[name, "nm"], [price, "px"], [fmtPct(pct), "pc"], [hi, "hl"], [lo, "hl"]];
+    cells.forEach(([t, c]) => { const td = document.createElement("td"); td.textContent = t; td.className = c; tr.appendChild(td); });
+    const cls = pct > 0 ? "up" : pct < 0 ? "down" : "";
+    if (cls) { tr.children[1].classList.add(cls); tr.children[2].classList.add(cls); }
+    return tr;
+  }
+  function fill(id, rows, msg) {
+    const tb = document.querySelector("#" + id + " tbody");
+    if (!tb) return;
+    tb.replaceChildren();
+    if (!rows.length) {
+      const tr = document.createElement("tr"); const td = document.createElement("td");
+      td.colSpan = 5; td.className = "wait"; td.textContent = msg || "불러오는 중…"; tr.appendChild(td); tb.appendChild(tr); return;
+    }
+    rows.forEach((r) => tb.appendChild(r));
+  }
+  function setUpd(id, text) { const el = document.querySelector('[data-upd="' + id + '"]'); if (el) el.textContent = text; }
+
+  function usRows(list) {
+    return list.filter((u) => st.us[u.s]).map((u) => {
+      const q = st.us[u.s];
+      const price = q.c || q.pc;
+      return row(u.n, fmtUsd(price), q.c ? q.dp : null, fmtUsd(q.h || null), fmtUsd(q.l || null));
+    });
+  }
+  function coinRows() {
+    return COIN.filter((c) => st.coin[c.s]).map((c) => {
+      const t = st.coin[c.s];
+      return row(c.n, fmtUsd(+t.lastPrice), +t.priceChangePercent, fmtUsd(+t.highPrice), fmtUsd(+t.lowPrice));
+    });
+  }
+  function krwRows() {
+    return COIN.filter((c) => st.krw[c.k]).map((c) => {
+      const t = st.krw[c.k];
+      return row(c.n, fmtKrw(t.trade_price), t.signed_change_rate * 100, fmtKrw(t.high_price), fmtKrw(t.low_price));
+    });
+  }
+  function render() {
+    const usMsg = !getKey() ? "위에 Finnhub 키를 넣어 주세요 🔑" : st.usErr ? "미국 시세를 못 불러왔어요. 잠시 뒤 다시 할게요." : "불러오는 중…";
+    fill("tbl-us", usRows(US), usMsg);
+    fill("tbl-coin", coinRows(), st.coinErr ? "코인 시세를 못 불러왔어요." : "불러오는 중…");
+    fill("tbl-krw", krwRows(), st.krwErr ? "원화 시세를 못 불러왔어요." : "불러오는 중…");
+    const sumRows = usRows(US.filter((u) => ["NVDA", "CRCL", "MSTR"].includes(u.s))).concat(coinRows());
+    fill("tbl-sum", sumRows, "불러오는 중…");
+    const closed = st.usLast && (Date.now() / 1000 - st.usLast > 20 * 60);
+    const usText = st.usAt ? "🕐 " + hhmm(st.usAt) + " 갱신" + (closed ? " · 미국장 닫힘 (마지막 가격)" : "") : "";
+    setUpd("tbl-us", usText);
+    setUpd("tbl-coin", st.coinAt ? "🕐 " + hhmm(st.coinAt) + " 갱신" : "");
+    setUpd("tbl-krw", st.krwAt ? "🕐 " + hhmm(st.krwAt) + " 갱신" : "");
+    setUpd("tbl-sum", [st.usAt ? "주식 " + hhmm(st.usAt) : "", st.coinAt ? "코인 " + hhmm(st.coinAt) : ""].filter(Boolean).join(" · ") + (closed ? " · 미국장 닫힘" : ""));
+  }
+
+  async function quote(sym) {
+    const k = getKey();
+    if (!k) throw new Error("nokey");
+    const r = await fetch("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(sym) + "&token=" + encodeURIComponent(k));
+    if (r.status === 401 || r.status === 403) { try { localStorage.removeItem(KEY_STORE); } catch (e) {} keyBox(); throw new Error("badkey"); }
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }
+  async function loadUS() {
+    if (document.hidden) return;
+    let ok = 0;
+    for (const u of US) {
+      try {
+        const q = await quote(u.s);
+        if (q && (q.c || q.pc)) { st.us[u.s] = q; ok++; if (q.t) st.usLast = Math.max(st.usLast, q.t); }
+      } catch (e) {}
+    }
+    st.usErr = ok === 0;
+    if (ok) st.usAt = new Date();
+    render();
+  }
+  async function loadCoin() {
+    if (document.hidden) return;
+    const qs = "?symbols=" + encodeURIComponent(JSON.stringify(COIN.map((c) => c.s)));
+    for (const base of ["https://api.binance.com", "https://data-api.binance.vision"]) {
+      try {
+        const r = await fetch(base + "/api/v3/ticker/24hr" + qs);
+        if (!r.ok) continue;
+        const j = await r.json();
+        j.forEach((t) => { st.coin[t.symbol] = t; });
+        st.coinErr = false; st.coinAt = new Date(); render(); return;
+      } catch (e) {}
+    }
+    st.coinErr = true; render();
+  }
+  async function loadKrw() {
+    if (document.hidden) return;
+    try {
+      const r = await fetch("https://api.upbit.com/v1/ticker?markets=" + COIN.map((c) => c.k).join(","));
+      if (!r.ok) throw new Error();
+      const j = await r.json();
+      j.forEach((t) => { st.krw[t.market] = t; });
+      st.krwErr = false; st.krwAt = new Date();
+    } catch (e) { st.krwErr = true; }
+    render();
+  }
+  loadUS(); loadCoin(); loadKrw();
+  setInterval(loadUS, 15000);
+  setInterval(loadCoin, 5000);
+  setInterval(loadKrw, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadUS(); loadCoin(); loadKrw(); } });
+})();
+</script>
+</body>
+</html>
