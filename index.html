@@ -53,6 +53,9 @@
   ul.ql{list-style:none;margin:0;padding:0 6px}
   .ql li{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
   .ql li:last-child{border-bottom:0}
+  .ql li.tap{cursor:pointer}
+  .ql li.tap:active{background:color-mix(in srgb,var(--peach) 18%,transparent);border-radius:14px}
+  .ql li.tap:focus-visible{outline:2px solid #ff8a65;outline-offset:2px;border-radius:14px}
   .ql li.wait{justify-content:center;color:var(--muted)}
   .av{flex:0 0 auto;width:46px;height:46px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;letter-spacing:-.3px}
   .mid{flex:1;min-width:0}
@@ -288,7 +291,15 @@
     </div>
   </div>
 
-  <div class="tip">💡 <b>%</b> = 어제 마감보다 오른/내린 비율 · 🔴 오름 · 🔵 내림 · 아래 숫자 = 지금 가격<br><b>김프</b> = 업비트 가격이 해외(바이낸스) 가격보다 몇 % 비싼지 · + 비쌈 · − 쌈</div>
+  <div class="sheet" id="chartsheet" hidden>
+    <div class="sheet-in" role="dialog" aria-label="차트">
+      <div class="sh-top"><b id="chart-title">차트</b><button class="ebtn" type="button" id="chart-close">닫기</button></div>
+      <div class="card" style="padding:4px"><div id="chart-box" style="min-height:440px"></div></div>
+      <p class="note">아래 1일·1달·1년 버튼으로 기간을 바꿀 수 있어요. 차트는 TradingView라 미국 주식은 조금 늦을 수 있어요.</p>
+    </div>
+  </div>
+
+  <div class="tip">💡 종목을 <b>누르면 차트</b>가 나와요 · <b>%</b> = 어제 마감보다 오른/내린 비율 · 🔴 오름 · 🔵 내림 · 아래 숫자 = 지금 가격<br><b>김프</b> = 업비트 가격이 해외(바이낸스) 가격보다 몇 % 비싼지 · + 비쌈 · − 쌈</div>
   <p class="note">시세: 미국 주식 Finnhub · 코인 바이낸스·업비트 · 환율·금·지수 TradingView · 분위기 Alternative.me</p>
 </div>
 
@@ -474,8 +485,9 @@
   const fmtPct = (v) => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
   const hhmm = (d) => d ? d.toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit", second: "2-digit"}) : "";
 
-  function row(title, sub, price, pct, color) {
+  function row(title, sub, price, pct, color, chart) {
     const li = document.createElement("li");
+    if (chart) { li.dataset.chart = chart; li.dataset.cname = sub && sub !== title ? title + " · " + sub : title; li.className = "tap"; li.tabIndex = 0; li.setAttribute("role", "button"); }
     const av = document.createElement("span"); av.className = "av"; av.style.background = color; av.textContent = title.slice(0, 4);
     const mid = document.createElement("div"); mid.className = "mid";
     const t = document.createElement("div"); t.className = "tt"; t.textContent = title;
@@ -501,13 +513,13 @@
   function usRows(list) {
     return list.filter((u) => st.us[u.s]).map((u) => {
       const q = st.us[u.s];
-      return row(u.s, u.n, fmtUsd(q.c || q.pc), q.c ? q.dp : null, u.c);
+      return row(u.s, u.n, fmtUsd(q.c || q.pc), q.c ? q.dp : null, u.c, u.s);
     });
   }
   function coinRows() {
     return COIN.filter((c) => st.coin[c.s]).map((c) => {
       const t = st.coin[c.s];
-      return row(c.t, c.n, "$" + fmtUsd(+t.lastPrice), +t.priceChangePercent, c.c);
+      return row(c.t, c.n, "$" + fmtUsd(+t.lastPrice), +t.priceChangePercent, c.c, "BINANCE:" + c.s);
     });
   }
   function kimp(c) {
@@ -518,7 +530,7 @@
   function krwRows() {
     return COIN.filter((c) => st.krw[c.k]).map((c) => {
       const t = st.krw[c.k];
-      const li = row(c.t, c.n + " (원)", fmtKrw(t.trade_price) + "원", t.signed_change_rate * 100, c.c);
+      const li = row(c.t, c.n + " (원)", fmtKrw(t.trade_price) + "원", t.signed_change_rate * 100, c.c, "UPBIT:" + c.t + "KRW");
       const k = kimp(c);
       if (k != null) {
         const chip = document.createElement("span");
@@ -635,13 +647,13 @@
   }
   function renderMacro() {
     const m = st.mac, rows = [];
-    if (m.fx) rows.push(row("USD", "원/달러 환율", fmtKrw2(m.fx.p) + "원", m.fx.pct, "#2e8b57"));
+    if (m.fx) rows.push(row("USD", "원/달러 환율", fmtKrw2(m.fx.p) + "원", m.fx.pct, "#2e8b57", "FX_IDC:USDKRW"));
     if (m.gold) {
-      rows.push(row("GOLD", "금 (1온스)", "$" + fmtUsd(m.gold.p), m.gold.pct, "#d4a017"));
+      rows.push(row("GOLD", "금 (1온스)", "$" + fmtUsd(m.gold.p), m.gold.pct, "#d4a017", "OANDA:XAUUSD"));
       if (m.fx) rows.push(row("금/g", "금 (1그램, 원화 환산)", fmtKrw(m.gold.p * m.fx.p / 31.1035) + "원", m.gold.pct, "#e0b03a"));
     }
-    if (m.SPY) rows.push(row("S&P", "S&P 500 (SPY)", "$" + fmtUsd(m.SPY.p), m.SPY.pct, "#c81e2a"));
-    if (m.QQQ) rows.push(row("NDX", "나스닥100 (QQQ)", "$" + fmtUsd(m.QQQ.p), m.QQQ.pct, "#1aa0d8"));
+    if (m.SPY) rows.push(row("S&P", "S&P 500 (SPY)", "$" + fmtUsd(m.SPY.p), m.SPY.pct, "#c81e2a", "FOREXCOM:SPXUSD"));
+    if (m.QQQ) rows.push(row("NDX", "나스닥100 (QQQ)", "$" + fmtUsd(m.QQQ.p), m.QQQ.pct, "#1aa0d8", "FOREXCOM:NSXUSD"));
     const msg = getKey() ? "불러오는 중…" : "불러오는 중… (지수는 Finnhub 키가 필요해요)";
     ["mac-sum", "mac-us", "mac-gold"].forEach((id) => {
       let list = rows.map((r) => r.cloneNode(true));
@@ -912,6 +924,37 @@
       try { localStorage.removeItem("watchlist"); } catch (e) {}
       const d = JSON.parse(DEF_LISTS); US.splice(0, US.length, ...d.us); COIN.splice(0, COIN.length, ...d.coin); changed(); loadUS(); msg.textContent = "처음 목록으로 되돌렸어요";
     });
+  })();
+
+  // ===== 종목 누르면 차트 =====
+  (function () {
+    const sh = document.getElementById("chartsheet"), box = document.getElementById("chart-box"), ttl = document.getElementById("chart-title");
+    if (!sh) return;
+    function open(sym, name) {
+      ttl.textContent = "📈 " + name;
+      box.replaceChildren();
+      const c = document.createElement("div"); c.className = "tradingview-widget-container";
+      const w = document.createElement("div"); w.className = "tradingview-widget-container__widget"; c.appendChild(w);
+      const s = document.createElement("script"); s.async = true;
+      s.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+      s.text = JSON.stringify({symbols: [[name, sym + "|1D"]], chartOnly: false, width: "100%", height: 440, locale: "kr", colorTheme: "light", autosize: false,
+        showVolume: false, hideDateRanges: false, hideMarketStatus: false, scalePosition: "right", scaleMode: "Normal", chartType: "area",
+        lineColor: "rgba(255, 106, 136, 1)", topColor: "rgba(255, 154, 176, 0.35)", bottomColor: "rgba(255, 154, 176, 0)", lineWidth: 2,
+        dateRanges: ["1d|1", "1m|30", "3m|60", "12m|1D", "60m|1W", "all|1M"]});
+      c.appendChild(s); box.appendChild(c);
+      sh.hidden = false;
+    }
+    function hit(e) {
+      const li = e.target.closest && e.target.closest("li[data-chart]");
+      if (!li) return;
+      if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault(); open(li.dataset.chart, li.dataset.cname || li.dataset.chart);
+    }
+    document.addEventListener("click", hit);
+    document.addEventListener("keydown", hit);
+    const close = () => { sh.hidden = true; box.replaceChildren(); };
+    document.getElementById("chart-close").addEventListener("click", close);
+    sh.addEventListener("click", (e) => { if (e.target === sh) close(); });
   })();
   loadUS(); loadCoin(); loadKrw(); loadFx(); loadMacro();
   setInterval(loadMacro, 20000);
