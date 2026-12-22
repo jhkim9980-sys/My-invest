@@ -99,6 +99,21 @@
   .bars{margin-bottom:18px}
   .ec-up{color:#e0245e} .ec-down{color:#2f6fe4}
   .etf-top .ec-up{background:#ffe9ef} .etf-top .ec-down{background:#e8f0ff}
+  .editrow{display:flex;justify-content:flex-end;margin:-6px 2px -4px}
+  .ebtn{font-size:15px;font-weight:700;font-family:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 14px;cursor:pointer}
+  .ebtn.on{background:#ff8a65;border-color:#ff8a65;color:#fff}
+  .sheet{position:fixed;inset:0;background:rgba(40,25,15,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+  .sheet[hidden]{display:none}
+  .sheet-in{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px 28px;display:flex;flex-direction:column;gap:10px}
+  .sh-top{display:flex;justify-content:space-between;align-items:center;font-size:19px}
+  .sh-sec{font-weight:800;font-size:16px;margin-top:8px}
+  ul.edl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .edl li{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+  .edl .en{flex:1;min-width:0;font-weight:700}
+  .edl .en small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .edl button{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;width:40px;height:40px;cursor:pointer}
+  .addrow{display:flex;gap:6px}
+  .addrow input{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);font-family:inherit;background:#fffdfb;color:var(--ink)}
   .note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 4px}
   .tip{border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--mint) 20%,var(--panel));border:1px solid color-mix(in srgb,var(--mint) 45%,transparent);font-size:14px;line-height:1.6}
 </style>
@@ -134,6 +149,7 @@
   <!-- 요약 -->
   <section class="pane" id="sum" role="tabpanel">
     <h2>내 종목 <small>실시간</small></h2>
+    <div class="editrow"><button class="ebtn" type="button" data-edit>✏️ 종목 편집</button></div>
     <div class="card"><ul class="ql" id="tbl-sum" aria-label="내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-sum"></div></div>
     <h2>환율 · 금 · 지수</h2>
     <div class="card"><ul class="ql" id="mac-sum" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-sum"></div></div>
@@ -164,6 +180,7 @@
   <!-- 미국 -->
   <section class="pane" id="us" role="tabpanel" hidden>
     <h2>ETF · 내 종목 <small>실시간</small></h2>
+    <div class="editrow"><button class="ebtn" type="button" data-edit>✏️ 종목 편집</button></div>
     <div class="card"><ul class="ql" id="tbl-us" aria-label="미국 ETF와 내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-us"></div><div class="upd"><a href="#" id="key-change">🔑 키 바꾸기</a></div></div>
     <h2>지수</h2>
     <div class="card"><ul class="ql" id="mac-us" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-us"></div></div>
@@ -185,6 +202,7 @@
   <!-- 코인 -->
   <section class="pane" id="coin" role="tabpanel" hidden>
     <h2>코인 달러 <small>실시간</small></h2>
+    <div class="editrow"><button class="ebtn" type="button" data-edit>✏️ 종목 편집</button></div>
     <div class="card"><ul class="ql" id="tbl-coin" aria-label="코인 달러 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-coin"></div></div>
     <h2>코인 원화 <small>업비트 · 김프</small></h2>
     <div class="card"><ul class="ql" id="tbl-krw" aria-label="코인 원화 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-krw"></div></div>
@@ -246,6 +264,20 @@
     </div>
     <p class="note">메모는 이 휴대폰(이 브라우저)에만 저장돼요. 새 파일로 바꾸기 전에 <b>백업 저장</b>을 눌러 두세요.</p>
   </section>
+
+  <div class="sheet" id="editor" hidden>
+    <div class="sheet-in" role="dialog" aria-label="종목 편집">
+      <div class="sh-top"><b>✏️ 종목 편집</b><button class="ebtn" type="button" id="ed-close">닫기</button></div>
+      <div class="sh-sec">🇺🇸 미국 주식·ETF</div>
+      <ul class="edl" id="ed-us"></ul>
+      <div class="addrow"><input id="add-us-t" placeholder="티커 (예: AAPL)" autocomplete="off" autocapitalize="characters"><input id="add-us-n" placeholder="이름 (선택)"><button class="ebtn on" type="button" id="add-us">추가</button></div>
+      <div class="sh-sec">🪙 코인</div>
+      <ul class="edl" id="ed-coin"></ul>
+      <div class="addrow"><input id="add-c-t" placeholder="코인 (예: XRP)" autocomplete="off" autocapitalize="characters"><input id="add-c-n" placeholder="이름 (선택)"><button class="ebtn on" type="button" id="add-c">추가</button></div>
+      <div class="msg" id="ed-msg"></div>
+      <button class="ebtn" type="button" id="ed-reset">처음 목록으로 되돌리기</button>
+    </div>
+  </div>
 
   <div class="tip">💡 <b>%</b> = 어제 마감보다 오른/내린 비율 · 🔴 오름 · 🔵 내림 · 아래 숫자 = 지금 가격<br><b>김프</b> = 업비트 가격이 해외(바이낸스) 가격보다 몇 % 비싼지 · + 비쌈 · − 쌈</div>
   <p class="note">시세: 미국 주식 Finnhub · 코인 바이낸스·업비트 · 환율·금·지수 TradingView · 분위기 Alternative.me</p>
@@ -418,6 +450,14 @@
   ];
   const COIN = [{s: "BTCUSDT", k: "KRW-BTC", t: "BTC", n: "비트코인", c: "#f7931a"}, {s: "ETHUSDT", k: "KRW-ETH", t: "ETH", n: "이더리움", c: "#627eea"}, {s: "SOLUSDT", k: "KRW-SOL", t: "SOL", n: "솔라나", c: "#14b8a6"}];
   const st = {us: {}, coin: {}, krw: {}, usAt: null, coinAt: null, krwAt: null, usLast: 0, usErr: false, coinErr: false, krwErr: false};
+  const PAL = ["#2f3cd6","#2e8b57","#0f5ea8","#1aa0d8","#3a3a3a","#7aa7ff","#f7931a","#e0245e","#8b5cf6","#14b8a6","#d4a017","#c2410c"];
+  const pickColor = (s) => { let x = 0; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return PAL[x % PAL.length]; };
+  const DEF_LISTS = JSON.stringify({us: US, coin: COIN});
+  try {
+    const sv = JSON.parse(localStorage.getItem("watchlist") || "null");
+    if (sv && Array.isArray(sv.us) && Array.isArray(sv.coin)) { US.splice(0, US.length, ...sv.us); COIN.splice(0, COIN.length, ...sv.coin); }
+  } catch (e) {}
+  const saveLists = () => { try { localStorage.setItem("watchlist", JSON.stringify({us: US, coin: COIN})); } catch (e) {} };
 
   const fmtUsd = (v) => v == null || isNaN(v) ? "—" : (v >= 1000 ? Number(v).toLocaleString("en-US", {maximumFractionDigits: 0}) : Number(v).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   const fmtKrw = (v) => v == null || isNaN(v) ? "—" : Math.round(v).toLocaleString("ko-KR");
@@ -499,7 +539,7 @@
     fill("tbl-us", usRows(US), usMsg);
     fill("tbl-coin", coinRows(), st.coinErr ? "코인 시세를 못 불러왔어요." : "불러오는 중…");
     fill("tbl-krw", krwRows(), st.krwErr ? "원화 시세를 못 불러왔어요." : "불러오는 중…");
-    const sumRows = usRows(US.filter((u) => ["NVDA", "CRCL", "MSTR", "TQQQ", "SOXX", "SOXL"].includes(u.s))).concat(coinRows());
+    const sumRows = usRows(US).concat(coinRows());
     fill("tbl-sum", sumRows, "불러오는 중…");
     const closed = st.usLast && (Date.now() / 1000 - st.usLast > 20 * 60);
     const usText = st.usAt ? "🕐 " + hhmm(st.usAt) + " 갱신" + (closed ? " · 미국장 닫힘 (마지막 가격)" : "") : "";
@@ -544,6 +584,7 @@
   }
   async function loadCoin() {
     if (document.hidden) return;
+    if (!COIN.length) { render(); return; }
     const qs = "?symbols=" + encodeURIComponent(JSON.stringify(COIN.map((c) => c.s)));
     for (const base of ["https://api.binance.com", "https://data-api.binance.vision"]) {
       try {
@@ -603,7 +644,8 @@
   async function loadKrw() {
     if (document.hidden) return;
     try {
-      const r = await fetch("https://api.upbit.com/v1/ticker?markets=" + COIN.map((c) => c.k).join(","));
+      const mk = COIN.map((c) => c.k).filter(Boolean); if (!mk.length) { st.krwErr = false; render(); return; }
+      const r = await fetch("https://api.upbit.com/v1/ticker?markets=" + mk.join(","));
       if (!r.ok) throw new Error();
       const j = await r.json();
       j.forEach((t) => { st.krw[t.market] = t; });
@@ -801,10 +843,62 @@
       catch (e) { msg.textContent = "마이크를 켜지 못했어요."; }
     });
   })();
+
+  // ===== 종목 편집 (이 기기에 저장) =====
+  (function () {
+    const sheet = document.getElementById("editor"); if (!sheet) return;
+    const msg = document.getElementById("ed-msg");
+    function item(list, i, title, sub) {
+      const li = document.createElement("li");
+      const n = document.createElement("div"); n.className = "en"; n.textContent = title; const s = document.createElement("small"); s.textContent = sub; n.appendChild(s);
+      const mk = (t, lab, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", lab); b.addEventListener("click", fn); return b; };
+      const up = mk("▲", title + " 위로", () => { if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; changed(); } });
+      const dn = mk("▼", title + " 아래로", () => { if (i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; changed(); } });
+      const del = mk("🗑", title + " 삭제", () => { list.splice(i, 1); changed(); });
+      li.append(n, up, dn, del); return li;
+    }
+    function draw() {
+      const a = document.getElementById("ed-us"), b = document.getElementById("ed-coin");
+      a.replaceChildren(...US.map((u, i) => item(US, i, u.s, u.n)));
+      b.replaceChildren(...COIN.map((c, i) => item(COIN, i, c.t, c.n + (c.k ? "" : " · 업비트 없음"))));
+    }
+    function changed() { saveLists(); draw(); render(); loadCoin(); loadKrw(); }
+    document.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => { msg.textContent = ""; draw(); sheet.hidden = false; }));
+    document.getElementById("ed-close").addEventListener("click", () => { sheet.hidden = true; loadUS(); });
+    sheet.addEventListener("click", (e) => { if (e.target === sheet) { sheet.hidden = true; loadUS(); } });
+    document.getElementById("add-us").addEventListener("click", async () => {
+      const t = document.getElementById("add-us-t"), n = document.getElementById("add-us-n");
+      const s = (t.value || "").trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, "");
+      if (!s) return; if (US.some((u) => u.s === s)) { msg.textContent = s + "는 이미 있어요"; return; }
+      if (!getKey()) { msg.textContent = "먼저 Finnhub 키를 넣어 주세요"; return; }
+      msg.textContent = s + " 확인 중…";
+      try { const q = await quote(s); if (!q || !(q.c || q.pc)) throw 0; st.us[s] = q; }
+      catch (e) { msg.textContent = s + " 시세를 찾지 못했어요. 티커를 확인해 주세요"; return; }
+      US.push({s, n: (n.value || "").trim() || s, c: pickColor(s)}); t.value = ""; n.value = ""; msg.textContent = s + " 추가했어요 ✨"; changed();
+    });
+    document.getElementById("add-c").addEventListener("click", async () => {
+      const t = document.getElementById("add-c-t"), n = document.getElementById("add-c-n");
+      const s = (t.value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!s) return; if (COIN.some((c) => c.t === s)) { msg.textContent = s + "는 이미 있어요"; return; }
+      msg.textContent = s + " 확인 중…";
+      let ok = false;
+      for (const base of ["https://api.binance.com", "https://data-api.binance.vision"]) {
+        try { const r = await fetch(base + "/api/v3/ticker/price?symbol=" + s + "USDT"); if (r.ok) { ok = true; break; } if (r.status === 400) break; } catch (e) {}
+      }
+      if (!ok) { msg.textContent = s + "는 바이낸스에 없어요. 코인 이름을 확인해 주세요"; return; }
+      let k = "KRW-" + s;
+      try { const r = await fetch("https://api.upbit.com/v1/ticker?markets=" + k); if (!r.ok) k = null; } catch (e) { k = null; }
+      COIN.push({s: s + "USDT", k, t: s, n: (n.value || "").trim() || s, c: pickColor(s)}); t.value = ""; n.value = ""; msg.textContent = s + " 추가했어요 ✨" + (k ? "" : " (업비트 원화 시세는 없어요)"); changed();
+    });
+    document.getElementById("ed-reset").addEventListener("click", () => {
+      try { localStorage.removeItem("watchlist"); } catch (e) {}
+      const d = JSON.parse(DEF_LISTS); US.splice(0, US.length, ...d.us); COIN.splice(0, COIN.length, ...d.coin); changed(); loadUS(); msg.textContent = "처음 목록으로 되돌렸어요";
+    });
+  })();
   loadUS(); loadCoin(); loadKrw(); loadFx(); loadMacro();
   setInterval(loadMacro, 20000);
   setInterval(loadFx, 60000);
-  setInterval(loadUS, 15000);
+  (function tick() { setTimeout(async () => { await loadUS(); tick(); }, Math.max(15000, US.length * 1300)); })();
   setInterval(loadCoin, 5000);
   setInterval(loadKrw, 5000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadUS(); loadCoin(); loadKrw(); } });
