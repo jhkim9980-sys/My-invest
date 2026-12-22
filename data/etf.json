@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T09:00:00+09:00",
+ "updated": "2026-12-22T19:45:00+09:00",
  "source": "Farside Investors (farside.co.uk)",
  "unit": "백만 달러",
  "btc": {
@@ -9,13 +9,6 @@
    "GBTC"
   ],
   "days": [
-   {
-    "date": "2026-12-07",
-    "IBIT": -119.6,
-    "FBTC": 340.4,
-    "GBTC": 0.0,
-    "total": 214.0
-   },
    {
     "date": "2026-12-08",
     "IBIT": 135.9,
@@ -78,6 +71,17 @@
     "FBTC": 3.0,
     "GBTC": 0.0,
     "total": 12.6
+   },
+   {
+    "date": "2026-12-21",
+    "IBIT": null,
+    "FBTC": -100.8,
+    "GBTC": 0.0,
+    "total": -114.6,
+    "pending": [
+     "IBIT",
+     "BRRR"
+    ]
    }
   ]
  },
@@ -88,13 +92,6 @@
    "ETHE"
   ],
   "days": [
-   {
-    "date": "2026-12-07",
-    "ETHA": 27.7,
-    "FETH": -11.2,
-    "ETHE": 19.9,
-    "total": -33.6
-   },
    {
     "date": "2026-12-08",
     "ETHA": 52.0,
@@ -157,6 +154,24 @@
     "FETH": -4.5,
     "ETHE": 9.6,
     "total": 43.0
+   },
+   {
+    "date": "2026-12-21",
+    "ETHA": null,
+    "FETH": null,
+    "ETHE": 0.0,
+    "total": 6.2,
+    "pending": [
+     "ETHA",
+     "ETHB",
+     "FETH",
+     "ETHW",
+     "TETH",
+     "ETHV",
+     "QETH",
+     "EZET",
+     "MSSE"
+    ]
    }
   ]
  }
