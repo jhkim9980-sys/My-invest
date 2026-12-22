@@ -299,7 +299,7 @@
     </div>
   </div>
 
-  <div class="tip">💡 종목을 <b>누르면 차트</b>가 나와요 · <b>%</b> = 어제 마감보다 오른/내린 비율 · 🔴 오름 · 🔵 내림 · 아래 숫자 = 지금 가격<br><b>김프</b> = 업비트 가격이 해외(바이낸스) 가격보다 몇 % 비싼지 · + 비쌈 · − 쌈</div>
+  <div class="tip">💡 종목을 <b>누르면 TradingView 차트</b>로 바로 가요 · <b>%</b> = 어제 마감보다 오른/내린 비율 · 🔴 오름 · 🔵 내림 · 아래 숫자 = 지금 가격<br><b>김프</b> = 업비트 가격이 해외(바이낸스) 가격보다 몇 % 비싼지 · + 비쌈 · − 쌈</div>
   <p class="note">시세: 미국 주식 Finnhub · 코인 바이낸스·업비트 · 환율·금·지수 TradingView · 분위기 Alternative.me</p>
 </div>
 
@@ -948,7 +948,11 @@
       const li = e.target.closest && e.target.closest("li[data-chart]");
       if (!li) return;
       if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
-      e.preventDefault(); open(li.dataset.chart, li.dataset.cname || li.dataset.chart);
+      e.preventDefault();
+      // 바로 TradingView 차트로 이동 (앱이 깔려 있으면 앱으로 열려요)
+      const url = "https://kr.tradingview.com/chart/?symbol=" + encodeURIComponent(li.dataset.chart);
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
     }
     document.addEventListener("click", hit);
     document.addEventListener("keydown", hit);
