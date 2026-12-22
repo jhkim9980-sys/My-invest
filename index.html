@@ -506,8 +506,8 @@
   async function quote(sym) {
     const k = getKey();
     if (!k) throw new Error("nokey");
-    // 키를 두 번 붙여넣은 경우(40자)도 알아서 맞는 쪽을 찾아요
-    const tries = k.length === 40 ? [k.slice(0, 20), k.slice(20)] : [k];
+    // 키 전체(40자)를 먼저 쓰고, 안 되면 반쪽씩도 시험해요
+    const tries = k.length === 40 ? [k, k.slice(0, 20), k.slice(20)] : [k];
     for (const t of tries) {
       const r = await fetch("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(sym) + "&token=" + encodeURIComponent(t));
       if (r.status === 401 || r.status === 403) { st.usWhy = "badkey"; continue; }
