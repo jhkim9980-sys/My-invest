@@ -73,6 +73,7 @@
   .memo-btns{display:flex;gap:10px;flex-wrap:wrap}
   .mbtn{flex:1;text-align:center;font-size:16px;font-weight:700;font-family:inherit;border:0;border-radius:14px;padding:13px 14px;color:#fff;background:#ff8a65;cursor:pointer}
   .mbtn.ghost{background:color-mix(in srgb,var(--lav) 25%,var(--panel));color:var(--ink);border:1px solid color-mix(in srgb,var(--lav) 50%,transparent)}
+  .mbtn.rec{background:#e0245e;color:#fff;border-color:#e0245e}
   .msg{font-size:14px;color:var(--muted);min-height:1em}
   ul.memo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
   .memo-list li.wait{text-align:center;color:var(--muted);padding:18px}
@@ -231,6 +232,7 @@
       <textarea id="memo-text" rows="4" placeholder="오늘 생각, 매수·매도 이유 등을 적어 보세요 ✍️"></textarea>
       <div class="memo-pics" id="memo-pics"></div>
       <div class="memo-btns">
+        <button class="mbtn ghost" id="memo-mic" type="button">🎤 말로 쓰기</button>
         <label class="mbtn ghost">📷 사진<input id="memo-file" type="file" accept="image/*" multiple hidden></label>
         <button class="mbtn" id="memo-save" type="button">저장</button>
       </div>
@@ -728,6 +730,25 @@
       });
     });
     if (upd) upd.textContent = "최근 10거래일 · 🔴 유입 · 🔵 유출 · 출처 Farside · " + new Date(d.updated).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) + " 갱신";
+  })();
+
+  // ===== 메모 말로 쓰기 (Chrome 음성 인식) =====
+  (function () {
+    const btn = document.getElementById("memo-mic"), txt = document.getElementById("memo-text"), msg = document.getElementById("memo-msg");
+    if (!btn || !txt) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { btn.addEventListener("click", () => { msg.textContent = "이 브라우저는 말로 쓰기를 지원하지 않아요. 키보드의 🎤 버튼을 써 주세요."; }); return; }
+    let rec = null, on = false, base = "";
+    btn.addEventListener("click", () => {
+      if (on) { rec && rec.stop(); return; }
+      rec = new SR(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = true;
+      base = txt.value ? txt.value.replace(/\s*$/, " ") : "";
+      rec.onresult = (e) => { let s = ""; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; txt.value = base + s; };
+      rec.onerror = (e) => { msg.textContent = e.error === "not-allowed" || e.error === "service-not-allowed" ? "마이크 권한을 허용해 주세요 (주소창 왼쪽 아이콘 → 권한 → 마이크)" : "잘 못 들었어요. 다시 눌러 주세요."; };
+      rec.onend = () => { on = false; btn.textContent = "🎤 말로 쓰기"; btn.classList.remove("rec"); };
+      try { rec.start(); on = true; btn.textContent = "⏹ 그만 듣기"; btn.classList.add("rec"); msg.textContent = "듣고 있어요… 말씀하세요 🎙️"; }
+      catch (e) { msg.textContent = "마이크를 켜지 못했어요."; }
+    });
   })();
   loadUS(); loadCoin(); loadKrw(); loadFx();
   setInterval(loadFx, 60000);
