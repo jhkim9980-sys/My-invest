@@ -136,7 +136,7 @@
     <h2>내 종목 <small>실시간</small></h2>
     <div class="card"><ul class="ql" id="tbl-sum" aria-label="내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-sum"></div></div>
     <h2>환율 · 금 · 지수</h2>
-    <div class="card tint" style="--tint:var(--peach)"><div class="w" data-widget="sum-quotes"></div></div>
+    <div class="card"><ul class="ql" id="mac-sum" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-sum"></div></div>
     <h2>시장 분위기 <small>0 공포 · 100 탐욕</small></h2>
     <div class="fg-grid">
       <div class="fg" id="fg-crypto">
@@ -166,7 +166,7 @@
     <h2>ETF · 내 종목 <small>실시간</small></h2>
     <div class="card"><ul class="ql" id="tbl-us" aria-label="미국 ETF와 내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-us"></div><div class="upd"><a href="#" id="key-change">🔑 키 바꾸기</a></div></div>
     <h2>지수</h2>
-    <div class="card tint" style="--tint:var(--sky)"><div class="w" data-widget="us-quotes"></div></div>
+    <div class="card"><ul class="ql" id="mac-us" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-us"></div></div>
     <h2>나스닥100 한 달</h2>
     <div class="card"><div class="w" data-widget="us-chart"></div></div>
   </section>
@@ -212,7 +212,7 @@
   <!-- 금·환율 -->
   <section class="pane" id="gold" role="tabpanel" hidden>
     <h2>금 · 환율</h2>
-    <div class="card tint" style="--tint:var(--sun)"><div class="w" data-widget="gold-quotes"></div></div>
+    <div class="card"><ul class="ql" id="mac-gold" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-gold"></div></div>
     <h2>금 한 달</h2>
     <div class="card"><div class="w" data-widget="gold-chart"></div></div>
     <h2>환율 한 달</h2>
@@ -556,6 +556,50 @@
     }
     st.coinErr = true; render();
   }
+
+  // ===== 환율·금·지수 목록 =====
+  // 환율: 두나무(하나은행 고시) 실시간 → 안 되면 하루 1번 환율 / 금: 바이낸스 PAXG(금 1온스 토큰) / 지수: Finnhub SPY·QQQ
+  st.mac = {};
+  async function loadMacro() {
+    if (document.hidden) return;
+    try {
+      const r = await fetch("https://quotation-api-cdn.dunamu.com/v1/forex/recent?codes=FRX.KRWUSD");
+      const j = await r.json(); const x = Array.isArray(j) ? j[0] : null;
+      if (x && x.basePrice) { st.mac.fx = {p: +x.basePrice, pct: x.signedChangeRate != null ? +x.signedChangeRate * 100 : null}; st.fx = +x.basePrice; st.fxSrc = "하나은행 고시"; }
+    } catch (e) {}
+    if (!st.mac.fx && st.fx) st.mac.fx = {p: st.fx, pct: null};
+    for (const base of ["https://api.binance.com", "https://data-api.binance.vision"]) {
+      try {
+        const r = await fetch(base + "/api/v3/ticker/24hr?symbol=PAXGUSDT");
+        if (!r.ok) continue; const t = await r.json();
+        st.mac.gold = {p: +t.lastPrice, pct: +t.priceChangePercent}; break;
+      } catch (e) {}
+    }
+    for (const s of ["SPY", "QQQ"]) {
+      try { const q = await quote(s); if (q && (q.c || q.pc)) st.mac[s] = {p: q.c || q.pc, pct: q.c ? q.dp : null}; } catch (e) {}
+    }
+    st.macAt = new Date();
+    renderMacro();
+  }
+  function renderMacro() {
+    const m = st.mac, rows = [];
+    if (m.fx) rows.push(row("USD", "원/달러 환율", fmtKrw2(m.fx.p) + "원", m.fx.pct, "#2e8b57"));
+    if (m.gold) {
+      rows.push(row("GOLD", "금 (1온스)", "$" + fmtUsd(m.gold.p), m.gold.pct, "#d4a017"));
+      if (m.fx) rows.push(row("금/g", "금 (1그램, 원화 환산)", fmtKrw(m.gold.p * m.fx.p / 31.1035) + "원", m.gold.pct, "#e0b03a"));
+    }
+    if (m.SPY) rows.push(row("S&P", "S&P 500 (SPY)", "$" + fmtUsd(m.SPY.p), m.SPY.pct, "#c81e2a"));
+    if (m.QQQ) rows.push(row("NDX", "나스닥100 (QQQ)", "$" + fmtUsd(m.QQQ.p), m.QQQ.pct, "#1aa0d8"));
+    const msg = getKey() ? "불러오는 중…" : "불러오는 중… (지수는 Finnhub 키가 필요해요)";
+    ["mac-sum", "mac-us", "mac-gold"].forEach((id) => {
+      let list = rows.map((r) => r.cloneNode(true));
+      if (id === "mac-us") list = list.filter((li) => /S&P|NDX/.test(li.querySelector(".tt").textContent));
+      if (id === "mac-gold") list = list.filter((li) => !/S&P|NDX/.test(li.querySelector(".tt").textContent));
+      fill(id, list, msg);
+      setUpd(id, st.macAt ? "🕐 " + hhmm(st.macAt) + " 갱신 · 금은 PAXG 기준 · 지수는 ETF 가격" : "");
+    });
+  }
+  const fmtKrw2 = (v) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("ko-KR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
   async function loadKrw() {
     if (document.hidden) return;
     try {
@@ -757,7 +801,8 @@
       catch (e) { msg.textContent = "마이크를 켜지 못했어요."; }
     });
   })();
-  loadUS(); loadCoin(); loadKrw(); loadFx();
+  loadUS(); loadCoin(); loadKrw(); loadFx(); loadMacro();
+  setInterval(loadMacro, 20000);
   setInterval(loadFx, 60000);
   setInterval(loadUS, 15000);
   setInterval(loadCoin, 5000);
