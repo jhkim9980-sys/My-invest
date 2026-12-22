@@ -190,6 +190,8 @@
     <div class="card"><ul class="ql" id="mac-us" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-us"></div></div>
     <h2>나스닥100 한 달</h2>
     <div class="card"><div class="w" data-widget="us-chart"></div></div>
+    <h2>나스닥100 1년</h2>
+    <div class="card"><div class="w" data-widget="us-chart-1y"></div></div>
   </section>
 
   <!-- 국내 -->
@@ -320,8 +322,8 @@
   const quotes = (groups, height) => ({type: "market-quotes", cfg: Object.assign({}, BASE, {
     width: "100%", height: height, showSymbolLogo: true, symbolsGroups: groups
   })});
-  const mini = (sym) => ({type: "mini-symbol-overview", cfg: Object.assign({}, BASE, {
-    symbol: sym, width: "100%", height: 240, dateRange: "1M", chartOnly: false, noTimeScale: false,
+  const mini = (sym, range) => ({type: "mini-symbol-overview", cfg: Object.assign({}, BASE, {
+    symbol: sym, width: "100%", height: 240, dateRange: range || "1M", chartOnly: false, noTimeScale: false,
     trendLineColor: "rgba(255, 106, 136, 1)", underLineColor: "rgba(255, 154, 176, 0.35)", underLineBottomColor: "rgba(255, 154, 176, 0)"
   })});
 
@@ -334,6 +336,7 @@
       {name: "지수", symbols: q("spx", "ndx")}
     ], 230),
     "us-chart": mini(S.ndx.s),
+    "us-chart-1y": mini(S.ndx.s, "12M"),
     "kr-quotes": quotes([
       {name: "지수", symbols: q("kospi", "kosdaq")},
       {name: "관심 종목", symbols: q("sam", "hynix")}
