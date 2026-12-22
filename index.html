@@ -950,7 +950,11 @@
       if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
       // 바로 TradingView 차트로 이동 (앱이 깔려 있으면 앱으로 열려요)
-      const url = "https://kr.tradingview.com/chart/?symbol=" + encodeURIComponent(li.dataset.chart);
+      // 앱이 종목을 제대로 열도록 종목 페이지 주소(/symbols/거래소-종목/)를 써요
+      const EX = {NVDA: "NASDAQ", MSTR: "NASDAQ", QQQ: "NASDAQ", TQQQ: "NASDAQ", SOXX: "NASDAQ", SOXL: "AMEX", CRCL: "NYSE", SPY: "AMEX", AAPL: "NASDAQ", TSLA: "NASDAQ"};
+      let sym = li.dataset.chart;
+      if (!sym.includes(":") && EX[sym]) sym = EX[sym] + ":" + sym;
+      const url = "https://kr.tradingview.com/symbols/" + encodeURIComponent(sym.replace(":", "-")) + "/";
       const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
       document.body.appendChild(a); a.click(); a.remove();
     }
