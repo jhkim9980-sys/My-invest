@@ -163,7 +163,7 @@
   <!-- 미국 -->
   <section class="pane" id="us" role="tabpanel" hidden>
     <h2>ETF · 내 종목 <small>실시간</small></h2>
-    <div class="card"><ul class="ql" id="tbl-us" aria-label="미국 ETF와 내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-us"></div></div>
+    <div class="card"><ul class="ql" id="tbl-us" aria-label="미국 ETF와 내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-us"></div><div class="upd"><a href="#" id="key-change">🔑 키 바꾸기</a></div></div>
     <h2>지수</h2>
     <div class="card tint" style="--tint:var(--sky)"><div class="w" data-widget="us-quotes"></div></div>
     <h2>나스닥100 한 달</h2>
@@ -397,10 +397,11 @@
       const v = (document.getElementById("key-in").value || "").replace(/\s+/g, "");
       if (!v) return;
       try { localStorage.setItem(KEY_STORE, v); } catch (e) {}
-      keyBox(); loadUS();
+      keyAsked = false; keyBox(); loadUS();
     });
   })();
   keyBox();
+  document.querySelectorAll("#key-change").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); const b = document.getElementById("keybox"); if (b) { b.hidden = false; b.scrollIntoView({behavior: "smooth", block: "center"}); } }));
   const US = [
     {s: "QQQ", n: "나스닥100 인베스코 ETF", c: "#2f3cd6"}, {s: "TQQQ", n: "나스닥100 3배 ETF", c: "#2e8b57"},
     {s: "SOXL", n: "반도체 3배 ETF", c: "#0f5ea8"}, {s: "SOXX", n: "반도체 ETF", c: "#1aa0d8"},
@@ -483,7 +484,9 @@
     } catch (e) {}
   }
   function render() {
-    const usMsg = !getKey() ? "위에 Finnhub 키를 넣어 주세요 🔑" : st.usErr ? "미국 시세를 못 불러왔어요. 잠시 뒤 다시 할게요." : "불러오는 중…";
+    const WHY = {badkey: "🔑 키가 맞지 않아요. 맨 위에 키를 다시 넣어 주세요.", limit: "잠깐 너무 자주 불렀어요. 1분 뒤 다시 할게요.", http: "Finnhub 서버가 응답하지 않아요. 잠시 뒤 다시 할게요."};
+    const usMsg = !getKey() ? "위에 Finnhub 키를 넣어 주세요 🔑" : st.usErr ? (WHY[st.usWhy] || "인터넷 연결을 확인해 주세요. 잠시 뒤 다시 할게요.") : "불러오는 중…";
+    if (st.usErr && st.usWhy === "badkey" && !keyAsked) { keyAsked = true; askKeyAgain(); }
     fill("tbl-us", usRows(US), usMsg);
     fill("tbl-coin", coinRows(), st.coinErr ? "코인 시세를 못 불러왔어요." : "불러오는 중…");
     fill("tbl-krw", krwRows(), st.krwErr ? "원화 시세를 못 불러왔어요." : "불러오는 중…");
@@ -497,6 +500,7 @@
     setUpd("tbl-sum", [st.usAt ? "주식 " + hhmm(st.usAt) : "", st.coinAt ? "코인 " + hhmm(st.coinAt) : ""].filter(Boolean).join(" · ") + (closed ? " · 미국장 닫힘" : ""));
   }
 
+  let keyAsked = false;
   async function quote(sym) {
     const k = getKey();
     if (!k) throw new Error("nokey");
@@ -504,16 +508,21 @@
     const tries = k.length === 40 ? [k.slice(0, 20), k.slice(20)] : [k];
     for (const t of tries) {
       const r = await fetch("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(sym) + "&token=" + encodeURIComponent(t));
-      if (r.status === 401 || r.status === 403) continue;
-      if (!r.ok) throw new Error("http " + r.status);
+      if (r.status === 401 || r.status === 403) { st.usWhy = "badkey"; continue; }
+      if (r.status === 429) { st.usWhy = "limit"; throw new Error("limit"); }
+      if (!r.ok) { st.usWhy = "http"; throw new Error("http " + r.status); }
       if (t !== k) { try { localStorage.setItem(KEY_STORE, t); } catch (e) {} }
       return r.json();
     }
     throw new Error("badkey");
   }
+  function askKeyAgain() {
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+    const box = document.getElementById("keybox"); if (box) { box.hidden = false; box.scrollIntoView({behavior: "smooth", block: "center"}); }
+  }
   async function loadUS() {
     if (document.hidden) return;
-    let ok = 0;
+    let ok = 0; st.usWhy = "";
     for (const u of US) {
       try {
         const q = await quote(u.s);
