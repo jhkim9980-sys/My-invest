@@ -97,6 +97,9 @@
   .bar i{position:absolute;left:10%;right:10%;border-radius:4px}
   .bar b{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;font-weight:500;color:var(--muted)}
   .bars{margin-bottom:18px}
+  .etf-top .pend{background:#fff4d6;color:#a16207}
+  .pnote{font-size:13px;color:#a16207}
+  .pbar i{opacity:.45}
   .ec-up{color:#e0245e} .ec-down{color:#2f6fe4}
   .etf-top .ec-up{background:#ffe9ef} .etf-top .ec-down{background:#e8f0ff}
   .subh{font-size:16px;font-weight:800;margin:2px 4px -6px}
@@ -816,13 +819,20 @@
       const big = box.querySelector('[data-etf="big"]');
       big.textContent = f1(last.total) + "M";
       big.className = "etf-big " + cls(last.total);
-      const sm = document.createElement("small"); sm.textContent = (last.total >= 0 ? "유입 · " : "유출 · ") + last.date.slice(5).replace("-", "/") + " (미국 기준)"; big.appendChild(sm);
+      const pend = Array.isArray(last.pending) ? last.pending : [];
+      const sm = document.createElement("small"); sm.textContent = (last.total >= 0 ? "유입 · " : "유출 · ") + last.date.slice(5).replace("-", "/") + " (미국 기준)" + (pend.length ? " · 집계 중" : ""); big.appendChild(sm);
       const top = box.querySelector('[data-etf="top"]'); top.replaceChildren();
-      x.funds.forEach((fn) => { const v = last[fn]; if (v == null) return; const s = document.createElement("span"); s.className = cls(v); s.textContent = fn + " " + f1(v); top.appendChild(s); });
+      x.funds.forEach((fn) => {
+        const v = last[fn]; const s = document.createElement("span");
+        if (pend.includes(fn) || v == null) { s.className = "pend"; s.textContent = fn + " 집계 중 ⏳"; }
+        else { s.className = cls(v); s.textContent = fn + " " + f1(v); }
+        top.appendChild(s);
+      });
+      if (pend.length) { const n = document.createElement("div"); n.className = "pnote"; n.textContent = "⏳ " + pend.join(", ") + " 아직 집계 전이라 합계가 바뀔 수 있어요"; top.after(n); }
       const bars = box.querySelector('[data-etf="bars"]'); bars.replaceChildren();
       const max = Math.max(1, ...x.days.map((y) => Math.abs(y.total)));
       x.days.forEach((y) => {
-        const b = document.createElement("div"); b.className = "bar"; b.title = y.date + " " + f1(y.total) + "M";
+        const b = document.createElement("div"); b.className = "bar" + (Array.isArray(y.pending) && y.pending.length ? " pbar" : ""); b.title = y.date + " " + f1(y.total) + "M";
         const i = document.createElement("i"); const hgt = Math.abs(y.total) / max * 50;
         i.style.height = hgt + "%"; i.style.background = y.total >= 0 ? "#e0245e" : "#2f6fe4";
         if (y.total >= 0) i.style.bottom = "50%"; else i.style.top = "50%";
