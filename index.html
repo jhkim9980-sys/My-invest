@@ -487,7 +487,7 @@
     fill("tbl-us", usRows(US), usMsg);
     fill("tbl-coin", coinRows(), st.coinErr ? "코인 시세를 못 불러왔어요." : "불러오는 중…");
     fill("tbl-krw", krwRows(), st.krwErr ? "원화 시세를 못 불러왔어요." : "불러오는 중…");
-    const sumRows = usRows(US.filter((u) => ["NVDA", "CRCL", "MSTR"].includes(u.s))).concat(coinRows());
+    const sumRows = usRows(US.filter((u) => ["NVDA", "CRCL", "MSTR", "TQQQ", "SOXX", "SOXL"].includes(u.s))).concat(coinRows());
     fill("tbl-sum", sumRows, "불러오는 중…");
     const closed = st.usLast && (Date.now() / 1000 - st.usLast > 20 * 60);
     const usText = st.usAt ? "🕐 " + hhmm(st.usAt) + " 갱신" + (closed ? " · 미국장 닫힘 (마지막 가격)" : "") : "";
