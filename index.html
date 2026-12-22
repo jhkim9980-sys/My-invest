@@ -355,6 +355,13 @@
     try { history.replaceState(null, "", "#" + id); } catch (e) {}
   }
   tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.tab)));
+  // 키 한 번에 넣기 링크(#k=키): 이 기기에 저장하고 주소에서 바로 지워요
+  (function () {
+    const m = (location.hash || "").match(/^#k=([A-Za-z0-9]{10,80})$/);
+    if (!m) return;
+    try { localStorage.setItem("finnhubKey", m[1]); } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + "#us"); } catch (e) { location.hash = "#us"; }
+  })();
   show((location.hash || "#sum").slice(1));
 
   // 날짜
