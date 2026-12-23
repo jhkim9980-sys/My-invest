@@ -121,6 +121,10 @@
   .edl button{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:10px;width:40px;height:40px;cursor:pointer}
   .addrow{display:flex;gap:6px}
   .addrow input{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);font-family:inherit;background:#fffdfb;color:var(--ink)}
+  .us10y{position:relative;padding:12px 12px 4px}
+  .u10h{font-size:16px;font-weight:800;padding:0 4px}
+  .u10h small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
+  .u10link{position:absolute;inset:0;z-index:2}
   .note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 4px}
   .tip{border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--mint) 20%,var(--panel));border:1px solid color-mix(in srgb,var(--mint) 45%,transparent);font-size:14px;line-height:1.6}
 </style>
@@ -163,6 +167,7 @@
     <div class="card"><ul class="ql" id="tbl-sum-coin" aria-label="내 코인 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-sum-coin"></div></div>
     <h2>환율 · 금 · 지수</h2>
     <div class="card"><ul class="ql" id="mac-sum" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-sum"></div></div>
+    <div class="card tint us10y" style="--tint:var(--sky)"><div class="u10h">🇺🇸 미국채 10년물 금리 <small>실시간 · 누르면 차트</small></div><div class="w" data-widget="us10y-sum"></div><a class="u10link" href="https://kr.tradingview.com/symbols/TVC-US10Y/" target="_blank" rel="noopener" aria-label="미국채 10년물 금리 차트 열기"></a></div>
     <h2>시장 분위기 <small>0 공포 · 100 탐욕</small></h2>
     <div class="fg-grid">
       <div class="fg" id="fg-crypto">
@@ -194,6 +199,7 @@
     <div class="card"><ul class="ql" id="tbl-us" aria-label="미국 ETF와 내 종목 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="tbl-us"></div><div class="upd"><a href="#" id="key-change">🔑 키 바꾸기</a></div></div>
     <h2>지수</h2>
     <div class="card"><ul class="ql" id="mac-us" aria-label="환율 금 지수 시세"><li class="wait">불러오는 중…</li></ul><div class="upd" data-upd="mac-us"></div></div>
+    <div class="card tint us10y" style="--tint:var(--sky)"><div class="u10h">🇺🇸 미국채 10년물 금리 <small>실시간 · 누르면 차트</small></div><div class="w" data-widget="us10y-us"></div><a class="u10link" href="https://kr.tradingview.com/symbols/TVC-US10Y/" target="_blank" rel="noopener" aria-label="미국채 10년물 금리 차트 열기"></a></div>
     <h2>나스닥100 한 달</h2>
     <div class="card"><div class="w" data-widget="us-chart"></div></div>
     <h2>나스닥100 1년</h2>
@@ -351,6 +357,8 @@
     ], 230),
     "us-chart": mini(S.ndx.s),
     "us-chart-1y": mini(S.ndx.s, "12M"),
+    "us10y-sum": {type: "single-quote", cfg: Object.assign({}, BASE, {symbol: "TVC:US10Y", width: "100%"})},
+    "us10y-us": {type: "single-quote", cfg: Object.assign({}, BASE, {symbol: "TVC:US10Y", width: "100%"})},
     "kr-quotes": quotes([
       {name: "지수", symbols: q("kospi", "kosdaq")},
       {name: "관심 종목", symbols: q("sam", "hynix")}
@@ -477,6 +485,10 @@
   try {
     const sv = JSON.parse(localStorage.getItem("watchlist") || "null");
     if (sv && Array.isArray(sv.us) && Array.isArray(sv.coin)) { US.splice(0, US.length, ...sv.us); COIN.splice(0, COIN.length, ...sv.coin); }
+  } catch (e) {}
+  try {
+    if (!localStorage.getItem("mig_nvda") && !US.some((u) => u.s === "NVDA")) { US.push({s: "NVDA", n: "엔비디아", c: "#3a3a3a"}); localStorage.setItem("watchlist", JSON.stringify({us: US, coin: COIN})); }
+    localStorage.setItem("mig_nvda", "1");
   } catch (e) {}
   const saveLists = () => { try { localStorage.setItem("watchlist", JSON.stringify({us: US, coin: COIN})); } catch (e) {} };
 
